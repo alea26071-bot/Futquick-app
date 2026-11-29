@@ -341,7 +341,7 @@ html.light .from-navy-soft { --tw-gradient-from: rgb(var(--paint-surface)) var(-
 @media (max-height: 650px) { .pelada-feed-photo { min-height: 168px; } .active-games-feed > header { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 4px; } .active-games-feed > header > div:first-child { margin-bottom: 12px; } }
 @container (max-width: 350px) { .pelada-feed-photo { min-height: 200px; } }
 .profile-page { --profile-shadow: 0 3px 10px color-mix(in oklab, var(--foreground) 8%, transparent); }
-.profile-page .profile-cover { height: clamp(180px, 30svh, 285px); min-height: 0; max-height: none; border-radius: 0 0 32px 32px; }
+.profile-page .profile-cover { height: clamp(250px, 43svh, 360px); min-height: 0; max-height: none; border-radius: 0 0 36px 36px; }
 .profile-page .profile-carousel-viewport { height: 100%; overflow: hidden; touch-action: pan-y pinch-zoom; }
 .profile-page .profile-carousel-track { display: flex; height: 100%; }
 .profile-page .profile-carousel-slide { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; }
@@ -351,12 +351,12 @@ html.light .from-navy-soft { --tw-gradient-from: rgb(var(--paint-surface)) var(-
 .profile-page .profile-cover-dot span { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in oklab, var(--foreground) 35%, transparent); transition: background 180ms, transform 180ms; }
 .profile-page .profile-cover-dot[aria-pressed="true"] span { background: var(--primary); transform: scale(1.25); }
 @media (prefers-reduced-motion: reduce) { .profile-page .profile-cover-dot span { transition: none; } }
-.profile-page .profile-cover-fade { background: linear-gradient(to bottom, transparent 48%, var(--background) 99%); }
+.profile-page .profile-cover-fade { background: linear-gradient(to bottom, transparent 68%, color-mix(in oklab, var(--background) 32%, transparent) 100%); }
 .profile-page .profile-cover-action { width: 44px; height: 44px; border-radius: 50%; color: var(--foreground); background: color-mix(in oklab, var(--card) 85%, transparent); backdrop-filter: blur(10px); box-shadow: none; }
 .profile-page .profile-cover-action:hover { background: var(--card); color: var(--foreground); }
 .profile-page .profile-cover-action svg { width: 23px; height: 23px; }
-.profile-page .profile-identity { margin-top: -78px; }
-.profile-page .profile-avatar { width: 112px; height: 112px; padding: 0; box-shadow: 0 12px 22px color-mix(in oklab, var(--foreground) 16%, transparent); }
+.profile-page .profile-identity { margin-top: -90px; }
+.profile-page .profile-avatar { width: 124px; height: 124px; padding: 0; box-shadow: 0 12px 22px color-mix(in oklab, var(--foreground) 16%, transparent); }
 .profile-page .profile-name { margin-top: 12px; font-family: var(--font-display); font-size: 30px; font-weight: 800; font-style: normal; line-height: 1.15; letter-spacing: 0; overflow-wrap: anywhere; }
 .profile-page .profile-handle { margin-top: 7px; font-size: 16px; overflow-wrap: anywhere; }
 .profile-page .profile-location { margin-top: 10px; font-size: 13px; flex-wrap: wrap; }
@@ -405,7 +405,7 @@ html.light .from-navy-soft { --tw-gradient-from: rgb(var(--paint-surface)) var(-
 .profile-page .profile-game-status { flex-shrink: 0; padding: 4px 9px; border-radius: 20px; background: var(--secondary); color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
 .profile-page .profile-game-status[data-open="true"] { background: color-mix(in oklab, var(--success) 15%, var(--card)); color: var(--success); }
 @media (min-width: 768px) {
-  .profile-page .profile-cover { height: clamp(220px, 30svh, 330px); max-width: 760px; margin-inline: auto; }
+  .profile-page .profile-cover { height: clamp(320px, 43svh, 420px); max-width: 760px; margin-inline: auto; }
   .profile-page .profile-name { font-size: 34px; }
 }
 @media (max-width: 359px) {
