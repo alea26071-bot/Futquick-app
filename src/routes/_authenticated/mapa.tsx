@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchAllDiscoveredPeladas } from "@/lib/discovery";
 import { BottomNav } from "@/components/BottomNav";
 import { useGameTerm } from "@/components/GameTermProvider";
 import { GoogleMap, loadGoogleMaps } from "@/components/GoogleMap";
@@ -82,17 +82,8 @@ function MapaPage() {
   };
 
   const { data: peladas = [] } = useQuery({
-    queryKey: ["peladas", "map"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("peladas")
-        .select("*")
-        .eq("status", "open")
-        .gte("starts_at", new Date().toISOString())
-        .limit(200);
-      if (error) throw error;
-      return data ?? [];
-    },
+    queryKey: ["peladas", "map", "saved-radius"],
+    queryFn: () => fetchAllDiscoveredPeladas(),
   });
 
   const markers = useMemo(

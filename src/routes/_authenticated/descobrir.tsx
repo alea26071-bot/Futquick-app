@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { DISCOVERY_PAGE_SIZE, fetchDiscoveryPage } from "@/lib/discovery";
 import { BottomNav } from "@/components/BottomNav";
 import { PeladaCard, type PeladaCardData } from "@/components/PeladaCard";
 import { haversineKm } from "@/lib/pelada-utils";
@@ -60,31 +61,25 @@ function DescobrirPage() {
     },
   });
 
-  const { data: peladas = [], isLoading } = useQuery({
-    queryKey: ["peladas", "feed", Array.from(activeFilters).sort()],
-    queryFn: async () => {
-      let q = supabase
-        .from("peladas")
-        .select("*")
-        .eq("status", "open")
-        .gte("starts_at", new Date().toISOString())
-        .order("starts_at", { ascending: true })
-        .limit(50);
-
-      if (activeFilters.has("hoje")) {
-        const end = new Date();
-        end.setHours(23, 59, 59, 999);
-        q = q.lte("starts_at", end.toISOString());
-      }
-      if (activeFilters.has("gratis")) q = q.eq("price_cents", 0);
-      const modalities = modalitiesForFilters(activeFilters);
-      if (modalities.length) q = q.in("field_type", modalities);
-
-      const { data, error } = await q;
-      if (error) throw error;
-      return data ?? [];
-    },
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+  const discoveryFilters = {
+    ...(activeFilters.has("hoje") ? { before: endOfToday.toISOString() } : {}),
+    free: activeFilters.has("gratis"),
+    sports: modalitiesForFilters(activeFilters),
+    fiveKm: activeFilters.has("5km"),
+  };
+  const peladasQuery = useInfiniteQuery({
+    queryKey: ["peladas", "feed", "saved-radius", Array.from(activeFilters).sort()],
+    queryFn: ({ pageParam }) => fetchDiscoveryPage(discoveryFilters, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) =>
+      lastPage.length < DISCOVERY_PAGE_SIZE
+        ? undefined
+        : pages.reduce((loaded, page) => loaded + page.length, 0),
   });
+  const peladas = peladasQuery.data?.pages.flat() ?? [];
+  const isLoading = peladasQuery.isLoading;
 
   const origin =
     coords ??
@@ -97,16 +92,8 @@ function DescobrirPage() {
     distance_km: origin ? haversineKm(origin.lat, origin.lng, p.latitude, p.longitude) : undefined,
   }));
 
-  // Respeita o raio de notificação escolhido pelo usuário (null = qualquer distância)
-  const notifyRadius = profile?.notify_radius_km ?? null;
-  const withinRadius =
-    notifyRadius != null && origin
-      ? enriched.filter((p) => p.distance_km != null && p.distance_km <= notifyRadius)
-      : enriched;
-
-  const filtered = activeFilters.has("5km")
-    ? withinRadius.filter((p) => p.distance_km == null || p.distance_km <= 5)
-    : withinRadius;
+  // A RPC aplica o raio salvo no perfil; null significa qualquer distância.
+  const filtered = enriched;
 
 
   const [featured, ...rest] = filtered;
@@ -217,6 +204,17 @@ function DescobrirPage() {
             {rest.map((p) => (
               <PeladaCard key={p.id} pelada={p} />
             ))}
+            {peladasQuery.hasNextPage && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={peladasQuery.isFetchingNextPage}
+                onClick={() => peladasQuery.fetchNextPage()}
+              >
+                {peladasQuery.isFetchingNextPage ? "Carregando..." : "Carregar mais"}
+              </Button>
+            )}
           </>
         )}
       </main>

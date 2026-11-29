@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { distanceKm, effectiveRadiusKm } from "./notification-copy";
 
-test("raio de aviso respeita a escolha", () => {
+test("raio de aviso respeita a escolha e Qualquer distância não tem teto", () => {
   assert.equal(effectiveRadiusKm(10), 10);
   assert.equal(effectiveRadiusKm(2), 2);
-  assert.equal(effectiveRadiusKm(null), 25);
+  assert.equal(effectiveRadiusKm(null), Infinity);
 });
 
 test("pelada a ~4 km entra, a ~7 km fica de fora", () => {
@@ -27,8 +27,8 @@ test("lembrete diário usa o dia de Brasília", () => {
   assert.equal(r.startIso, "2026-11-21T03:00:00.000Z");
 });
 
-test("raio escolhido 2/5/10 é respeitado e qualquer distância usa teto de 25 km", () => {
+test("raio escolhido 2/5/10 é respeitado e Qualquer distância é ilimitada", () => {
   assert.equal(effectiveRadiusKm(5), 5);
   assert.equal(effectiveRadiusKm(10), 10);
-  assert.equal(effectiveRadiusKm(null), 25);
+  assert.equal(effectiveRadiusKm(null), Infinity);
 });

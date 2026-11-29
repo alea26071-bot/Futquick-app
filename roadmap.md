@@ -54,5 +54,5 @@
 ## Revisão prioritária atual
 - [ ] Bloquear criação de novas contas antes da liberação legal, preservando logins existentes.
 - [ ] Auditar privacidade de profiles, validar bio no banco e restringir conversas a membros do mesmo jogo.
-- [ ] Unificar raio de lista/mapa e avisos, sem teto geográfico para Qualquer distância e com paginação.
+- [x] Unificar raio de lista/mapa e avisos pela RPC existente, sem teto geográfico para Qualquer distância; lista paginada e mapa sem truncamento, com 82 testes, typecheck e build aprovados.
 - [ ] Executar testes, verificar bloqueio visível sem criar contas e documentar entrega/limitações.

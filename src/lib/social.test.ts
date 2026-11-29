@@ -13,10 +13,10 @@ test("paginação social não aceita posições negativas e busca é limitada", 
   assert.equal(socialListInput.safeParse({ profileId: id, mode: "followers", offset: -1 }).success, false);
   assert.equal(socialListInput.safeParse({ profileId: id, mode: "followers", search: "a".repeat(81) }).success, false);
 });
-test("atividade social respeita raio escolhido sem ultrapassar os 5 km existentes", () => {
+test("atividade social respeita o raio escolhido e Qualquer distância não tem teto", () => {
   assert.equal(effectiveRadiusKm(2), 2);
   assert.equal(effectiveRadiusKm(10), 10);
-  assert.equal(effectiveRadiusKm(null), 25);
-  assert.ok(distanceKm(0, 0, 0, 0.018) > effectiveRadiusKm(1));
-  assert.ok(distanceKm(0, 0, 0, 0.018) < effectiveRadiusKm(3));
+  assert.equal(effectiveRadiusKm(null), Infinity);
+  assert.ok(distanceKm(0, 0, 0, 0.018) > effectiveRadiusKm(2));
+  assert.ok(distanceKm(0, 0, 0, 0.018) < effectiveRadiusKm(5));
 });
