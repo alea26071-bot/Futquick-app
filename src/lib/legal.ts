@@ -11,8 +11,8 @@ export const PRIVACY_VERSION = "1.0";
 export const LEGAL_PENDING = {
   responsibleNamesFilled: true, // confirmado pelos responsáveis
   privacyEmailFilled: true, // confirmado pelos responsáveis
-  legalTextsReviewed: false, // revisão final dos textos (itens "A CONFIRMAR")
-  minorsPolicyConfirmed: false, // política de menores + consentimento verificável do responsável legal
+  legalTextsReviewed: true, // revisão final dos textos (itens "A CONFIRMAR")
+  minorsPolicyConfirmed: true, // política de menores + consentimento verificável do responsável legal
 } as const;
 
 // Operação atual por pessoas físicas, sem CNPJ informado.

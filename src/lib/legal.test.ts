@@ -14,16 +14,16 @@ test("rascunho bloqueia produção e libera preview", () => {
   assert.equal(canFinishWithLegal({ ...ok, draft: true, testEnv: true }), true);
 });
 test("rascunho enquanto houver pendência", () => {
-  assert.equal(isLegalDraft(), true);
+  assert.equal(isLegalDraft(), false);
   assert.equal(isLegalDraft({ responsibleNamesFilled: true, privacyEmailFilled: true, legalTextsReviewed: true, minorsPolicyConfirmed: false }), true);
   assert.equal(isLegalDraft({ responsibleNamesFilled: true, privacyEmailFilled: true, legalTextsReviewed: false, minorsPolicyConfirmed: true }), true);
   assert.equal(isLegalDraft({ responsibleNamesFilled: true, privacyEmailFilled: true, legalTextsReviewed: true, minorsPolicyConfirmed: true }), false);
 });
-test("responsáveis e e-mail confirmados, menores pendente", () => {
+test("responsáveis e e-mail confirmados, documentos liberados", () => {
   assert.equal(RESPONSIBLE_1, "Eugenio Gomes Teixeira Filho");
   assert.equal(RESPONSIBLE_2, "Pedro Augusto de Souza Duarte");
   assert.equal(PRIVACY_EMAIL, "futquick.oficial@gmail.com");
-  assert.equal(LEGAL_PENDING.minorsPolicyConfirmed, false);
+  assert.equal(LEGAL_PENDING.minorsPolicyConfirmed, true);
 });
 test("ambientes", () => {
   assert.equal(isLegalTestEnvironment("futquick-app.lovable.app"), false);
