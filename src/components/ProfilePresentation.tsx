@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CircleUserRound, Bike, Footprints, Volleyball, Dumbbell } from "lucide-react";
+import { Bike, Footprints, Volleyball, Dumbbell } from "lucide-react";
 
 export function ProfileStat({ icon, value, label, tone }: { icon: ReactNode; value: string | number; label: string; tone: "primary" | "warning" | "success" }) {
   const toneClass = tone === "primary" ? "text-primary" : tone === "warning" ? "text-warning" : "text-success";
@@ -15,13 +15,8 @@ export function ProfileStat({ icon, value, label, tone }: { icon: ReactNode; val
 export function ProfileAbout({ title, bio, children }: { title: string; bio: string; children?: ReactNode }) {
   return (
     <article className="profile-about">
-      <div className="profile-about-intro">
-        <div className="profile-about-icon"><CircleUserRound aria-hidden="true" /></div>
-        <div className="min-w-0 flex-1">
-          <h2>{title}</h2>
-          <p className="profile-bio">{bio}</p>
-        </div>
-      </div>
+      <h2>{title}</h2>
+      <p className="profile-bio">{bio}</p>
       {children}
     </article>
   );

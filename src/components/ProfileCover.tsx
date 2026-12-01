@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useQuery } from "@tanstack/react-query";
-import { CircleUserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +20,8 @@ export function useCoverPhotos(paths: string[]) {
 
 export function ProfileCover({ paths, fallback, name, children }: { paths: string[]; fallback?: string | null; name: string; children: ReactNode }) {
   const { data: urls = [] } = useCoverPhotos(paths);
-  const images = paths.length ? urls : fallback ? [fallback] : [];
+  void fallback;
+  const images = paths.length ? urls : [];
   const [viewport, api] = useEmblaCarousel({ loop: images.length > 1, watchDrag: images.length > 1 });
   const [selected, setSelected] = useState(0);
   const onSelect = useCallback(() => setSelected(api?.selectedScrollSnap() ?? 0), [api]);
@@ -40,7 +40,7 @@ export function ProfileCover({ paths, fallback, name, children }: { paths: strin
             <div className="profile-carousel-slide" key={`${index}-${url}`} role="group" aria-label={`Foto ${index + 1} de ${images.length}`}>
               <img src={url} alt={`Foto de capa ${index + 1} de ${name}`} draggable={false} className="h-full w-full object-cover object-center" />
             </div>
-          )) : <div className="profile-carousel-slide grid place-items-center"><CircleUserRound className="size-28 text-muted-foreground/40" /></div>}
+          )) : <div className="profile-carousel-slide profile-cover-pattern" aria-hidden="true" />}
         </div>
       </div>
       <div className="profile-cover-fade pointer-events-none absolute inset-0" />

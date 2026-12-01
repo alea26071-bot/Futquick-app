@@ -312,8 +312,6 @@ function PerfilPage() {
           <Stat icon={<ShieldCheck />} value={reputationValue(profile?.posture_average,true)} label="Postura" tone="success" />
         </div>
 
-        <ProfileSocial profileId={user.id} viewerId={user.id} />
-
         {editing ? (
           <div className="mt-6 space-y-3 rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
             <div className="flex gap-3">
@@ -370,7 +368,7 @@ function PerfilPage() {
           <ProfileAbout
             title="Sobre mim"
             bio={profile?.bio || (profile?.favorite_position ? `${profile.favorite_position} em campo.` : "Sem apresentação.")}
-          />
+          ><ProfileSocial profileId={user.id} viewerId={user.id} inline /></ProfileAbout>
         )}
       </section>
 

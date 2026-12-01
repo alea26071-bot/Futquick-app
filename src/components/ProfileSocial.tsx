@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { getSocialList, getSocialSummary, setFollow } from "@/lib/social.functions";
 import { mutualLabel, type SocialMode } from "@/lib/social";
 
-export function ProfileSocial({ profileId, viewerId }: { profileId: string; viewerId: string }) {
+export function ProfileSocial({ profileId, viewerId, inline = false }: { profileId: string; viewerId: string; inline?: boolean }) {
   const summaryFn = useServerFn(getSocialSummary);
   const listFn = useServerFn(getSocialList);
   const followFn = useServerFn(setFollow);
@@ -40,7 +40,12 @@ export function ProfileSocial({ profileId, viewerId }: { profileId: string; view
   };
   const label = summary.data && profileId !== viewerId ? mutualLabel(summary.data.mutual.names, summary.data.mutual.total) : null;
   return <>
-    <div className="profile-social mt-3" aria-label="Relacionamentos do perfil">
+    {inline ? <div className="profile-social-inline" aria-label="Relacionamentos do perfil">
+      {(["followers", "following"] as const).map((key, index) => <span key={key} className="contents">
+        {index > 0 && <span className="profile-social-sep" aria-hidden="true">•</span>}
+        <Button variant="ghost" onClick={() => open(key)} className="profile-social-link h-auto p-0"><strong>{summary.data?.[key] ?? "—"}</strong> {key === "followers" ? "Seguidores" : "Seguindo"}</Button>
+      </span>)}
+    </div> : <div className="profile-social mt-3" aria-label="Relacionamentos do perfil">
       {([
         { key: "followers", label: "Seguidores", icon: <Users /> },
         { key: "following", label: "Seguindo", icon: <UserRoundPlus /> },
@@ -49,7 +54,7 @@ export function ProfileSocial({ profileId, viewerId }: { profileId: string; view
         <span className="profile-social-text"><strong className="profile-social-count">{summary.data?.[item.key] ?? "—"}</strong><span className="profile-social-label">{item.label}</span></span>
         <ChevronRight className="profile-social-arrow" aria-hidden="true" />
       </Button>)}
-    </div>
+    </div>}
     {summary.isError && <Button variant="ghost" className="text-xs text-muted-foreground" onClick={() => summary.refetch()}>Tentar novamente</Button>}
     {label && <Button variant="ghost" onClick={() => open("mutual")} className="mt-1 h-auto w-full whitespace-normal text-xs text-muted-foreground">{label}</Button>}
     <Sheet open={mode !== null} onOpenChange={(value) => { if (!value) setMode(null); }}>

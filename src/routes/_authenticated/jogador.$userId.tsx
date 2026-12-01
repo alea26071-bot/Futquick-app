@@ -197,13 +197,22 @@ function PlayerProfilePage() {
       />
 
       <section className="profile-identity relative z-10 mx-auto -mt-20 max-w-lg px-5 text-center">
-        <div className="profile-avatar mx-auto size-28 overflow-hidden rounded-full border-4 border-background bg-secondary shadow-xl">
+        <div className="profile-hero-row">
+          {!isMe && <Button onClick={toggleFollow} variant={isFollowing ? "secondary" : "default"} className="profile-hero-btn">
+            {isFollowing ? <Star className="fill-primary text-primary" /> : <UserPlus />}
+            {isFollowing ? "Seguindo" : "Seguir"}
+          </Button>}
+        <div className="profile-avatar mx-auto shrink-0 size-28 overflow-hidden rounded-full border-4 border-background bg-secondary shadow-xl">
           {profile.avatar_url ? (
             <img src={profile.avatar_url} alt={`Perfil de ${profile.name}`} className="h-full w-full object-cover" />
           ) : (
             <div className="grid h-full w-full place-items-center"><CircleUserRound className="size-12 text-muted-foreground" /></div>
           )}
         </div>
+
+          {!isMe && <Button aria-label="Convidar para pelada" onClick={() => setInviteOpen(true)} className="profile-hero-btn">Convidar</Button>}
+        </div>
+        {!isMe && <Button aria-label="Mensagem" variant="outline" size="icon" onClick={openMessage} className="profile-chat-btn"><MessageCircle /></Button>}
 
         <h1 className="profile-name mt-4 text-3xl font-extrabold">{profile.name || "Anônimo"}</h1>
         <p className="profile-handle mt-1 text-sm text-muted-foreground">@{handle}</p>
@@ -218,36 +227,16 @@ function PlayerProfilePage() {
           </p>
         )}
 
-        {!isMe && (
-          <div className="mt-7 grid grid-cols-[1fr_64px_1fr] items-start gap-3">
-            <Button onClick={toggleFollow} variant={isFollowing ? "secondary" : "default"} className="h-12 rounded-full px-4 font-bold">
-              {isFollowing ? <Star className="fill-primary text-primary" /> : <UserPlus />}
-              {isFollowing ? "Seguindo" : "Seguir"}
-            </Button>
-            <div>
-              <Button aria-label="Convidar para pelada" size="icon" onClick={() => setInviteOpen(true)} className="size-14 rounded-full shadow-lg">
-                <Plus className="size-7" />
-              </Button>
-              <span className="mt-1.5 block text-[10px] font-semibold leading-tight text-primary">Convidar<br />para pelada</span>
-            </div>
-            <Button onClick={openMessage} variant="outline" className="h-12 rounded-full border-primary px-4 font-bold text-primary">
-              <MessageCircle /> Mensagem
-            </Button>
-          </div>
-        )}
-
-        <div className="profile-stats mt-7 grid grid-cols-3 gap-3">
+        <div className="profile-stats mt-5 grid grid-cols-3 gap-3">
           <Stat icon={<CircleUserRound />} value={profile.peladas_played ?? "—"} label={plural} tone="primary" />
           <Stat icon={<Star />} value={reputationValue(profile.stars_average)} label="Nível" tone="warning" />
           <Stat icon={<ShieldCheck />} value={reputationValue(profile.posture_average,true)} label="Postura" tone="success" />
         </div>
 
-        <ProfileSocial profileId={userId} viewerId={user.id} />
-
         <ProfileAbout
           title={`Sobre ${profile.name?.split(" ")[0] || "o jogador"}`}
           bio={profile.bio || (profile.favorite_position ? `${profile.favorite_position} em campo.` : "Sem apresentação.")}
-        />
+        ><ProfileSocial profileId={userId} viewerId={user.id} inline /></ProfileAbout>
       </section>
 
       <Sheet open={inviteOpen} onOpenChange={setInviteOpen}>

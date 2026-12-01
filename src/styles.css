@@ -414,3 +414,18 @@ html.light .from-navy-soft { --tw-gradient-from: rgb(var(--paint-surface)) var(-
   .profile-page .profile-game-row .profile-game-name { font-size: 15px; }
   .profile-page .profile-game-detail { font-size: 11px; }
 }
+.profile-page .profile-cover-pattern { background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--primary-foreground) 22%, transparent) 0 1px, transparent 1px 7px), linear-gradient(180deg, color-mix(in oklab, var(--primary) 82%, var(--foreground)) 0%, var(--primary) 70%, color-mix(in oklab, var(--primary) 55%, var(--background)) 100%); }
+.profile-page .profile-hero-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: end; gap: 10px; }
+.profile-page .profile-hero-row > .profile-avatar { grid-column: 2; border-color: var(--card); }
+.profile-page .profile-hero-btn { height: 38px; min-width: 0; margin-bottom: 4px; border-radius: 999px; padding: 0 10px; font-weight: 700; font-size: 14px; }
+.profile-page .profile-hero-btn:first-child { grid-column: 1; }
+.profile-page .profile-hero-btn:last-child { grid-column: 3; }
+.profile-page .profile-chat-btn { display: inline-flex; margin-top: 10px; width: 40px; height: 40px; border-radius: 50%; border-color: var(--primary); color: var(--primary); background: transparent; }
+.profile-page .profile-about h2 { font-size: 16px; font-weight: 800; }
+.profile-page .profile-about .profile-bio { font-size: 14px; margin-top: 4px; }
+.profile-page .profile-social-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.profile-page .profile-social-link { font-size: 14px; font-weight: 500; color: var(--foreground); gap: 4px; }
+.profile-page .profile-social-link:hover { background: transparent; color: var(--primary); }
+.profile-page .profile-social-link strong { color: var(--primary); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.profile-page .profile-social-sep { color: var(--muted-foreground); }
+@media (max-width: 359px) { .profile-page .profile-hero-btn { font-size: 12px; padding: 0 6px; } .profile-page .profile-hero-btn svg { display: none; } }
