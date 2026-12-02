@@ -1,0 +1,1 @@
+CREATE OR REPLACE FUNCTION public.registration_is_open() RETURNS boolean LANGUAGE sql STABLE SET search_path TO 'public' AS $$ SELECT true $$;

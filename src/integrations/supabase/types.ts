@@ -27,6 +27,7 @@ export type Database = {
           sender_id: string
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_url?: string | null
           body: string
@@ -72,6 +73,7 @@ export type Database = {
           player_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -110,6 +112,7 @@ export type Database = {
           terms_version: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           id?: string
@@ -138,6 +141,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           created_at?: string
@@ -174,7 +178,7 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           dedupe_key: string | null
           id: string
           read_at: string | null
@@ -183,10 +187,11 @@ export type Database = {
           url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           dedupe_key?: string | null
           id?: string
           read_at?: string | null
@@ -198,7 +203,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           dedupe_key?: string | null
           id?: string
           read_at?: string | null
@@ -216,6 +221,7 @@ export type Database = {
           pelada_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string
           confirmed_by: string
@@ -280,6 +286,7 @@ export type Database = {
           pelada_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_url?: string | null
           body?: string
@@ -322,6 +329,7 @@ export type Database = {
           pelada_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           pelada_id: string
@@ -348,6 +356,7 @@ export type Database = {
           pelada_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           pelada_id: string
@@ -377,6 +386,7 @@ export type Database = {
           rated_id: string
           score: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -442,6 +452,7 @@ export type Database = {
           rater_id: string
           score: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -482,6 +493,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -535,6 +547,7 @@ export type Database = {
           updated_at: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           address: string
@@ -617,6 +630,7 @@ export type Database = {
           waitlist_enabled: boolean
           was_recurring: boolean
         }
+        ComputedFields: never
         Insert: {
           address: string
           auto_approve?: boolean
@@ -721,6 +735,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           avatar_url?: string | null
@@ -797,6 +812,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           created_at?: string
@@ -847,6 +863,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -886,6 +903,7 @@ export type Database = {
           status: string
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -939,6 +957,7 @@ export type Database = {
           pelada_id: string
           state: string
         }
+        ComputedFields: never
         Insert: {
           accepted_devices?: string[]
           attempts?: number
@@ -982,6 +1001,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -1000,6 +1020,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -1019,6 +1040,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1052,6 +1074,7 @@ export type Database = {
           state: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: never
@@ -1204,7 +1227,7 @@ export type Database = {
       leave_pelada: { Args: { _pelada_id: string }; Returns: string }
       max_slots_for: { Args: { _field: string }; Returns: number }
       my_profile: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           age: number | null
           avatar_url: string | null
@@ -1250,9 +1273,12 @@ export type Database = {
           id: string
         }[]
       }
-      pelada_group_maintenance: { Args: never; Returns: undefined }
+      pelada_group_maintenance: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       pending_game_ratings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           name: string
           pelada_id: string
@@ -1260,7 +1286,10 @@ export type Database = {
         }[]
       }
       profile_bio_has_contact: { Args: { _text: string }; Returns: boolean }
-      prune_inactive_templates: { Args: never; Returns: number }
+      prune_inactive_templates: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       purge_expired_conversation: {
         Args: { _pelada_id: string }
         Returns: boolean
@@ -1275,7 +1304,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      registration_is_open: { Args: never; Returns: boolean }
+      registration_is_open: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       remove_pelada_participant: {
         Args: { _pelada_id: string; _user_id: string }
         Returns: string
