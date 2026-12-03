@@ -1,5 +1,5 @@
 
-name: Build Futquick Android APK
+name: Build Futquick Android APK and AAB
 
 on:
   workflow_dispatch:
@@ -32,13 +32,34 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build Android APK
+      - name: Decode Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/futquick-upload-key.jks"
+          test -s "$RUNNER_TEMP/futquick-upload-key.jks"
+
+      - name: Build Android APK and AAB
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/futquick-upload-key.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Futquick-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futquick-Android-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
