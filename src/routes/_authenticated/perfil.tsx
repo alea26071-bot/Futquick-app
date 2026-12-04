@@ -215,7 +215,7 @@ function PerfilPage() {
     profile?.username || (profile?.name || "jogador").toLowerCase().replace(/[^a-z0-9]/g, "");
   return (
     <main className="profile-page min-h-screen bg-background pb-28 text-foreground">
-      <ProfileCover paths={profile?.cover_photo_paths ?? []} fallback={profile?.avatar_url} name={profile?.name || "jogador"}>
+      <ProfileCover paths={(profile?.cover_photo_paths ?? []).slice(0, 2)} fallback={profile?.avatar_url} name={profile?.name || "jogador"}>
         <div className="absolute inset-x-0 top-0 flex items-center justify-end gap-2 px-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -241,7 +241,7 @@ function PerfilPage() {
         </div>
         <Button variant="ghost" size="icon" className="profile-cover-action absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))]" aria-label="Editar fotos de capa" title="Editar fotos de capa" onClick={() => setCoverEditorOpen(true)}><ImagePlus /></Button>
       </ProfileCover>
-      <ProfileCoverEditor userId={user.id} paths={profile?.cover_photo_paths ?? []} open={coverEditorOpen} onOpenChange={setCoverEditorOpen} />
+      <ProfileCoverEditor userId={user.id} avatarUrl={profile?.avatar_url} paths={(profile?.cover_photo_paths ?? []).slice(0, 2)} open={coverEditorOpen} onOpenChange={setCoverEditorOpen} />
 
       <section className="profile-identity relative z-10 mx-auto -mt-20 max-w-lg px-5 text-center">
         <Button variant="ghost"

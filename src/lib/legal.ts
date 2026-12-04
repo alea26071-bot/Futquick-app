@@ -41,9 +41,9 @@ export function isLegalTestEnvironment(hostname: string, dev = false): boolean {
 }
 
 export function canFinishWithLegal(opts: {
-  accepted: boolean; termsViewed: boolean; privacyViewed: boolean; draft: boolean; testEnv: boolean;
+  accepted: boolean; draft: boolean; testEnv: boolean;
 }): boolean {
-  if (!opts.accepted || !opts.termsViewed || !opts.privacyViewed) return false;
+  if (!opts.accepted) return false;
   if (opts.draft && !opts.testEnv) return false;
   return true;
 }
@@ -57,7 +57,7 @@ export const TERMS_DOC: LegalDoc = {
   sections: [
     { title: "1. Sobre o Futquick", body: [
       `O Futquick é um aplicativo para encontrar, criar e organizar jogos esportivos presenciais (peladas e outras modalidades). É mantido, como pessoas físicas, por ${RESPONSIBLE_1} (responsável principal e representante administrativo) e ${RESPONSIBLE_2} (coadministrador).`,
-      "Ao concluir o cadastro, você declara que leu e concorda com estes Termos." ] },
+      "Ao concluir o cadastro, você confirma que teve acesso a estes Termos e concorda com eles." ] },
     { title: "2. Cadastro e conta", body: [
       "Você deve informar dados verdadeiros (nome, idade, região e foto) e manter seu PIN ou login Google em sigilo. A conta é pessoal e intransferível.",
       "Uso por menores de idade: A CONFIRMAR. As regras para menores e o consentimento do responsável legal ainda estão sendo definidos e serão incluídos antes da liberação pública para esse público." ] },

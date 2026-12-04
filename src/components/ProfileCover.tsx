@@ -3,6 +3,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { buildCoverImages } from "@/lib/profile-cover";
 
 export function useCoverPhotos(paths: string[]) {
   return useQuery({
@@ -13,15 +14,18 @@ export function useCoverPhotos(paths: string[]) {
       if (error) throw new Error("Não foi possível carregar as fotos.");
       return (data ?? []).map((photo) => photo.signedUrl || "");
     },
-    staleTime: 30 * 60 * 1000,
+    staleTime: 20 * 60 * 1000,
     refetchInterval: 30 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    retry: 2,
+    placeholderData: (previous) => previous,
   });
 }
 
 export function ProfileCover({ paths, fallback, name, children }: { paths: string[]; fallback?: string | null; name: string; children: ReactNode }) {
   const { data: urls = [] } = useCoverPhotos(paths);
-  void fallback;
-  const images = paths.length ? urls : [];
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const images = buildCoverImages(fallback, urls, failedUrls);
   const [viewport, api] = useEmblaCarousel({ loop: images.length > 1, watchDrag: images.length > 1 });
   const [selected, setSelected] = useState(0);
   const onSelect = useCallback(() => setSelected(api?.selectedScrollSnap() ?? 0), [api]);
@@ -38,7 +42,13 @@ export function ProfileCover({ paths, fallback, name, children }: { paths: strin
         <div className="profile-carousel-track">
           {images.length ? images.map((url, index) => (
             <div className="profile-carousel-slide" key={`${index}-${url}`} role="group" aria-label={`Foto ${index + 1} de ${images.length}`}>
-              <img src={url} alt={`Foto de capa ${index + 1} de ${name}`} draggable={false} className="h-full w-full object-cover object-center" />
+              <img
+                src={url}
+                alt={`Foto de capa ${index + 1} de ${name}`}
+                draggable={false}
+                className="h-full w-full object-cover object-center"
+                onError={() => setFailedUrls((current) => current.includes(url) ? current : [...current, url])}
+              />
             </div>
           )) : <div className="profile-carousel-slide profile-cover-pattern" aria-hidden="true" />}
         </div>

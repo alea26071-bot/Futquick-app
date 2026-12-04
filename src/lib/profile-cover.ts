@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const profileCoverSchema = z.array(z.string().min(1)).max(3, "Você pode adicionar até 3 fotos.")
+export const profileCoverSchema = z.array(z.string().min(1)).max(2, "Você pode adicionar até 2 fotos além da foto principal.")
   .refine((paths) => new Set(paths).size === paths.length, "As fotos devem ser diferentes.");
 
 export function validateProfileCoverPaths(input: unknown, userId: string) {
@@ -9,6 +9,10 @@ export function validateProfileCoverPaths(input: unknown, userId: string) {
     throw new Error("Foto de capa inválida.");
   }
   return paths;
+}
+
+export function buildCoverImages(avatarUrl: string | null | undefined, additionalUrls: string[], failedUrls: string[] = []) {
+  return [avatarUrl || "", ...additionalUrls.slice(0, 2)].filter((url) => !!url && !failedUrls.includes(url));
 }
 
 export function moveCoverPhoto(paths: string[], index: number, direction: -1 | 1) {

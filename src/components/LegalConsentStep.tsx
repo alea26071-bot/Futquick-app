@@ -1,24 +1,22 @@
 import { useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowLeft, ChevronRight, FileText, ShieldCheck, Check, AlertTriangle } from "lucide-react";
+import { ArrowLeft, ChevronRight, FileText, ShieldCheck, AlertTriangle } from "lucide-react";
 import { TERMS_DOC, PRIVACY_DOC, legalPendingItems, type LegalDoc } from "@/lib/legal";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPortal } from "@/components/ui/dialog";
 
 export function LegalConsentStep({
-  accepted, onAcceptedChange, termsViewed, privacyViewed, onViewed, draft, testEnv,
+  accepted, onAcceptedChange, draft, testEnv,
 }: {
   accepted: boolean; onAcceptedChange: (v: boolean) => void;
-  termsViewed: boolean; privacyViewed: boolean;
-  onViewed: (doc: "terms" | "privacy") => void;
   draft: boolean; testEnv: boolean;
 }) {
   const [open, setOpen] = useState<"terms" | "privacy" | null>(null);
   const readerTrigger = useRef<HTMLButtonElement | null>(null);
   const cards = [
-    { key: "terms" as const, doc: TERMS_DOC, icon: FileText, viewed: termsViewed,
+    { key: "terms" as const, doc: TERMS_DOC, icon: FileText,
       desc: "Regras para usar o Futquick, participar e organizar peladas, conduta, denúncias e responsabilidades." },
-    { key: "privacy" as const, doc: PRIVACY_DOC, icon: ShieldCheck, viewed: privacyViewed,
+    { key: "privacy" as const, doc: PRIVACY_DOC, icon: ShieldCheck,
       desc: "Dados coletados, localização, perfil, notificações, fornecedores, retenção e seus direitos na LGPD." },
   ];
   return (
@@ -39,15 +37,12 @@ export function LegalConsentStep({
         </div>
       )}
       <div className="space-y-3">
-        {cards.map(({ key, doc, icon: Icon, viewed, desc }) => (
-          <Button key={key} type="button" variant="outline" onClick={(event) => { readerTrigger.current = event.currentTarget; setOpen(key); onViewed(key); }}
+        {cards.map(({ key, doc, icon: Icon, desc }) => (
+          <Button key={key} type="button" variant="outline" onClick={(event) => { readerTrigger.current = event.currentTarget; setOpen(key); }}
             className="w-full h-auto whitespace-normal text-left rounded-2xl bg-card text-card-foreground border-border p-4 flex gap-3 items-center hover:bg-muted hover:text-foreground active:scale-[0.98] transition-transform">
             <div className="size-11 rounded-xl bg-muted grid place-items-center shrink-0"><Icon className="size-5 text-primary" /></div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-display font-extrabold italic text-card-foreground">{doc.title}</span>
-                {viewed && <Check className="size-4 shrink-0 text-primary" strokeWidth={3} aria-label="Lido" />}
-              </div>
+              <span className="font-display font-extrabold italic text-card-foreground">{doc.title}</span>
               <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
               <span className="text-[10px] text-muted-foreground uppercase">Versão {doc.version}{draft ? " · rascunho" : ""}</span>
             </div>
@@ -58,11 +53,9 @@ export function LegalConsentStep({
       <label className="mt-5 flex gap-3 items-start rounded-2xl border border-border bg-background p-4 cursor-pointer">
         <input type="checkbox" checked={accepted} onChange={(e) => onAcceptedChange(e.target.checked)}
           className="mt-0.5 size-5 accent-primary shrink-0" />
-        <span className="text-sm text-foreground">Li e concordo com os Termos de Uso e declaro que tive acesso à Política de Privacidade.</span>
+        <span className="text-sm text-foreground">Confirmo que tive acesso aos Termos de Uso e à Política de Privacidade e concordo com eles.</span>
       </label>
-      {(!termsViewed || !privacyViewed) && (
-        <p className="mt-3 text-xs text-muted-foreground text-center">Abra os dois documentos para liberar a conclusão.</p>
-      )}
+      <p className="mt-3 text-xs text-muted-foreground text-center">Abra os documentos se quiser ler o conteúdo completo. A abertura não é obrigatória.</p>
       <p className="mt-3 text-[11px] text-muted-foreground text-center">Ao concluir, registramos as versões aceitas e a data e hora do servidor.</p>
       {open && <LegalReader doc={open === "terms" ? TERMS_DOC : PRIVACY_DOC} draft={draft} onClose={() => setOpen(null)} onReturnFocus={() => readerTrigger.current?.focus()} />}
     </div>

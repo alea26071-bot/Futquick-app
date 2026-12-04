@@ -56,3 +56,10 @@
 - [ ] Auditar privacidade de profiles, validar bio no banco e restringir conversas a membros do mesmo jogo.
 - [x] Unificar raio de lista/mapa e avisos pela RPC existente, sem teto geográfico para Qualquer distância; lista paginada e mapa sem truncamento, com 82 testes, typecheck e build aprovados.
 - [ ] Executar testes, verificar bloqueio visível sem criar contas e documentar entrega/limitações.
+
+## Correção focada de cadastro, fotos e capa
+- [x] Tratar telefone já cadastrado e manter acesso previsível ao login.
+- [x] Validar formato real, converter para JPEG e conferir imagem após upload.
+- [x] Usar avatar como primeira capa, limitar duas adicionais e renovar URLs.
+- [x] Liberar aceite legal pelo checkbox sem exigir abrir os documentos.
+- [ ] Concluir lint, suíte completa, build e commit sem publicar ou gerar APK/AAB.

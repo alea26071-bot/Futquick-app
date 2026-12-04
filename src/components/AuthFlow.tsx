@@ -7,6 +7,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/Logo";
 import { LegalConsentStep } from "@/components/LegalConsentStep";
 import { describeSaveError } from "@/lib/save-error";
+import { EXISTING_PHONE_MESSAGE, isExistingPhoneSignup } from "@/lib/auth-signup";
 import { TERMS_VERSION, PRIVACY_VERSION, isLegalDraft, isLegalTestEnvironment, canFinishWithLegal } from "@/lib/legal";
 import { StateCityPicker } from "@/components/StateCityPicker";
 import { uploadUserPhoto } from "@/lib/storage-helpers";
@@ -58,6 +59,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>("signup");
+  const [accountUser, setAccountUser] = useState<User | undefined>(user);
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -89,8 +91,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
   });
   const [radiusTouched, setRadiusTouched] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
-  const [termsViewed, setTermsViewed] = useState(false);
-  const [privacyViewed, setPrivacyViewed] = useState(false);
+  const [existingPhone, setExistingPhone] = useState(false);
   const [legalTestEnv, setLegalTestEnv] = useState(false);
   const finishingRef = useRef(false);
   const legalDraft = isLegalDraft();
@@ -123,12 +124,12 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
   const canNext =
     step === 1 ? form.name.trim().length >= 2 :
     step === 2 ? phoneCheck.ok :
-    step === 3 ? !!user || (validatePin(form.pin) && form.pin === form.pinConfirm) :
+    step === 3 ? !!accountUser || (validatePin(form.pin) && form.pin === form.pinConfirm) :
     step === 4 ? !!form.age && Number(form.age) >= MIN_AGE && Number(form.age) <= 90 :
     step === 5 ? !!form.state && form.city.trim().length >= 2 :
     step === 6 ? radiusTouched || form.radius !== null :
     step === 7 ? !!avatarUrl && !uploadingAvatar :
-    canFinishWithLegal({ accepted: legalAccepted, termsViewed, privacyViewed, draft: legalDraft, testEnv: legalTestEnv });
+    canFinishWithLegal({ accepted: legalAccepted, draft: legalDraft, testEnv: legalTestEnv });
 
 
   // Create the account (auth + profile.phone) at end of step 3.
@@ -143,19 +144,22 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
       return false;
     }
     const email = phoneToSyntheticEmail(phoneCheck.digits);
-    const { data, error } = await supabase.auth.signUp({
+    const result = await supabase.auth.signUp({
       email,
       password: form.pin,
       options: { data: { name: form.name.trim() } },
     });
+    if (isExistingPhoneSignup(result)) {
+      setPhoneError(EXISTING_PHONE_MESSAGE);
+      setExistingPhone(true);
+      setLoginPhone(phoneCheck.digits);
+      setStep(2);
+      await supabase.auth.signOut();
+      return false;
+    }
+    const { data, error } = result;
     if (error) {
-      const msg = error.message?.toLowerCase() ?? "";
-      if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
-        setPhoneError("Já existe uma conta com este telefone. Faça login.");
-        setStep(2);
-      } else {
-        toast.error(error.message);
-      }
+      toast.error(error.message);
       return false;
     }
     if (!data.user) {
@@ -170,7 +174,9 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
     if (upErr) {
       const m = upErr.message?.toLowerCase() ?? "";
       if (m.includes("duplicate") || m.includes("unique")) {
-        setPhoneError("Já existe uma conta com este telefone. Faça login.");
+        setPhoneError(EXISTING_PHONE_MESSAGE);
+        setExistingPhone(true);
+        setLoginPhone(phoneCheck.digits);
         await supabase.auth.signOut();
         setStep(2);
         return false;
@@ -178,6 +184,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
       toast.error(upErr.message);
       return false;
     }
+    setAccountUser(data.user);
     return true;
   };
 
@@ -224,8 +231,8 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
       toast.error("Complete seu cadastro e adicione a foto de perfil para continuar.");
       return;
     }
-    if (!canFinishWithLegal({ accepted: legalAccepted, termsViewed, privacyViewed, draft: legalDraft, testEnv: legalTestEnv })) {
-      toast.error("Leia os documentos e marque o aceite para concluir.");
+    if (!canFinishWithLegal({ accepted: legalAccepted, draft: legalDraft, testEnv: legalTestEnv })) {
+      toast.error("Confirme que teve acesso aos documentos e concorda com eles para concluir.");
       return;
     }
     if (finishingRef.current) return;
@@ -253,7 +260,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
         .from("profiles")
         .update({
           name: form.name.trim(),
-          ...(user ? { phone: phoneCheck.digits } : {}),
+          ...(accountUser ? { phone: phoneCheck.digits } : {}),
           age: form.age ? parseInt(form.age, 10) : null,
           city: form.city.trim() || null,
           state: form.state || null,
@@ -294,7 +301,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
       return;
     }
     if (step === 3) {
-      if (user) {
+      if (accountUser) {
         setStep(4);
         return;
       }
@@ -311,6 +318,15 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
     }
     if (step < TOTAL_STEPS) setStep((s) => s + 1);
     else finish();
+  };
+
+  const openPhoneLogin = async () => {
+    await supabase.auth.signOut();
+    setAccountUser(undefined);
+    const check = validatePhoneBR(form.phone);
+    if (check.ok) setLoginPhone(check.digits);
+    setLoginError(null);
+    setMode("login");
   };
 
   const handleGoogle = async () => {
@@ -512,16 +528,22 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
               value={maskPhoneBR(form.phone)}
               onChange={(e) => {
                 setPhoneError(null);
+                setExistingPhone(false);
                 setForm({ ...form, phone: onlyDigits(e.target.value) });
               }}
               placeholder="(00) 00000-0000"
               className="w-full text-xl font-bold bg-navy-soft rounded-2xl border-2 border-cyan/40 py-4 px-4 focus:border-cyan outline-none text-white placeholder:text-white/30"
             />
             {phoneError && <p className="text-red-400 text-sm mt-3">{phoneError}</p>}
+            {existingPhone && (
+              <button type="button" onClick={openPhoneLogin} className="mt-4 w-full py-3 text-cyan text-sm font-bold underline underline-offset-4">
+                Entrar com este telefone e PIN
+              </button>
+            )}
           </Step>
         )}
 
-        {step === 3 && !user && (
+        {step === 3 && !accountUser && (
           <Step
             icon={<Lock className="size-6 text-cyan" />}
             title="Crie um PIN"
@@ -569,7 +591,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
           </Step>
         )}
 
-        {step === 3 && user && (
+        {step === 3 && accountUser && (
           <Step icon={<Check className="size-6 text-cyan" />} title="Conta conectada" hint="Seu acesso já está confirmado. Você continuará entrando com sua conta Google.">
             <p className="text-foreground font-medium">Continue para completar seu perfil.</p>
           </Step>
@@ -712,9 +734,6 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
           <LegalConsentStep
             accepted={legalAccepted}
             onAcceptedChange={setLegalAccepted}
-            termsViewed={termsViewed}
-            privacyViewed={privacyViewed}
-            onViewed={(d) => (d === "terms" ? setTermsViewed(true) : setPrivacyViewed(true))}
             draft={legalDraft}
             testEnv={legalTestEnv}
           />
@@ -732,14 +751,13 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
         </button>
         {step === 1 && (
           <>
-            {!user && (
             <button
-              onClick={() => { setMode("login"); setLoginError(null); }}
+              type="button"
+              onClick={openPhoneLogin}
               className="w-full py-3 text-white text-sm font-bold underline underline-offset-4"
             >
               Já tenho conta · entrar com telefone
             </button>
-            )}
             <button
               onClick={handleGoogle}
               disabled={googleLoading}
@@ -751,7 +769,7 @@ export function AuthFlow({ user, profile }: { user?: User; profile?: OnboardingP
         )}
         {step < TOTAL_STEPS && (
           <p className="text-center text-[10px] text-white/30">
-            Na última etapa você poderá ler os Termos de Uso e a Política de Privacidade antes de concluir.
+            Na última etapa você terá acesso aos Termos de Uso e à Política de Privacidade antes de concluir.
           </p>
         )}
       </footer>

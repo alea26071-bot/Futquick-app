@@ -2,12 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canFinishWithLegal, isLegalDraft, isLegalTestEnvironment, TERMS_VERSION, PRIVACY_VERSION, RESPONSIBLE_1, RESPONSIBLE_2, PRIVACY_EMAIL, LEGAL_PENDING } from "./legal";
 
-const ok = { accepted: true, termsViewed: true, privacyViewed: true, draft: false, testEnv: false };
+const ok = { accepted: true, draft: false, testEnv: false };
 test("versões iniciais 1.0", () => { assert.equal(TERMS_VERSION, "1.0"); assert.equal(PRIVACY_VERSION, "1.0"); });
 test("exige checkbox marcado", () => assert.equal(canFinishWithLegal({ ...ok, accepted: false }), false));
-test("exige abrir os dois documentos", () => {
-  assert.equal(canFinishWithLegal({ ...ok, termsViewed: false }), false);
-  assert.equal(canFinishWithLegal({ ...ok, privacyViewed: false }), false);
+test("checkbox basta, sem exigir abrir os documentos", () => {
+  assert.equal(canFinishWithLegal(ok), true);
 });
 test("rascunho bloqueia produção e libera preview", () => {
   assert.equal(canFinishWithLegal({ ...ok, draft: true }), false);
