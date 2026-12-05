@@ -62,4 +62,11 @@
 - [x] Validar formato real, converter para JPEG e conferir imagem após upload.
 - [x] Usar avatar como primeira capa, limitar duas adicionais e renovar URLs.
 - [x] Liberar aceite legal pelo checkbox sem exigir abrir os documentos.
-- [ ] Concluir lint, suíte completa, build e commit sem publicar ou gerar APK/AAB.
+- [x] Concluir lint, suíte completa, build e commit sem publicar ou gerar APK/AAB.
+
+## Preparação iOS/App Store e fotos
+- [ ] Auditar e preencher lacunas seguras de exclusão de conta, privacidade/suporte, denúncias, bloqueio e permissões iOS.
+- [ ] Verificar regra e viabilidade de Sign in with Apple sem inventar credenciais ou metadados.
+- [ ] Corrigir lacunas restantes de upload, preview e moderação sem repetir c1d8e96.
+- [ ] Adicionar testes focados, executar suíte/typecheck/build e registrar limites de Mac/iPhone.
+- [ ] Salvar commit pelo fluxo normal, sem publicar, gerar IPA/APK ou alterar versões.
