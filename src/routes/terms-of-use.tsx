@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPublicPage } from "@/components/LegalPublicPage";
-import { TERMS_DOC } from "@/lib/legal";
+import { TERMS_DOC, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 const TITLE = "Termos de Uso | Futquick";
 const DESCRIPTION = "Regras de uso do Futquick para participar e organizar jogos esportivos presenciais.";
@@ -21,6 +21,7 @@ function TermsOfUsePage() {
   return (
     <LegalPublicPage
       doc={TERMS_DOC}
+      updatedAt={LEGAL_UPDATED_AT}
       footer={<>
         <Link to="/privacy-policy">Política de Privacidade</Link>
         <Link to="/">Abrir o Futquick</Link>

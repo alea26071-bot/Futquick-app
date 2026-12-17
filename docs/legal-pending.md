@@ -23,7 +23,8 @@ Registro: tabela `legal_acceptances` (versões + `accepted_at` do servidor, úni
 - Preenchidos: responsável principal Eugenio Gomes Teixeira Filho; coadministrador Pedro Augusto de Souza Duarte; e-mail futquick.oficial@gmail.com; operação por pessoas físicas, sem CNPJ.
 - Continuam pendentes (bloqueiam conclusão no app publicado/APK): política para menores de 18 anos (`minorsPolicyConfirmed`) e revisão final dos textos (`legalTextsReviewed`): papéis LGPD/bases legais, retenção, fornecedores, prazo de exclusão, analytics, anúncios.
 
-## Página pública (dez/2026)
-- `/privacy-policy` (texto em `src/lib/privacy-public.ts`) e `/terms-of-use` são públicas, sem login. A página pública detalha o que foi comprovado no código; o texto aceito no cadastro (`PRIVACY_DOC` 1.0) não foi alterado. Unificar os dois textos exige nova versão + migration do trigger de aceite.
-- Seguem sem definição dos responsáveis: papéis/bases legais LGPD, países e subcontratados dos fornecedores, prazos de retenção (inclusive pós-exclusão), prazo de resposta, participação do responsável legal para 13–17 anos, exclusão de conta dentro do app.
-- `/terms-of-use` exibe `TERMS_DOC` como está, ainda com dois trechos "A CONFIRMAR" (menores e prazo de exclusão).
+## Fonte única e versão 1.1 (dez/2026)
+- `src/lib/legal.ts` é a única fonte dos textos: o cadastro (`LegalConsentStep`) e as páginas públicas `/privacy-policy` e `/terms-of-use` exibem `PRIVACY_DOC` e `TERMS_DOC`. Versões 1.1/1.1; a migration 0025 atualizou o par exigido por `require_legal_acceptance`. Aceites 1.0 foram preservados.
+- Não existe tela de novo aceite para contas já concluídas: quem aceitou a 1.0 não é consultado de novo.
+- Decisões que só os responsáveis podem tomar: papéis e bases legais LGPD; países e subcontratados dos fornecedores; prazos de retenção (inclusive pós-exclusão); prazo de resposta a pedidos; participação do responsável legal para 13–17 anos; exclusão de conta dentro do app; pedir ou não novo aceite às contas existentes.
+- Capas de jogos: leitura por qualquer usuário autenticado é intencional (jogadores precisam ver as partidas).

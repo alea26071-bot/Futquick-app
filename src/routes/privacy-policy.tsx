@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPublicPage } from "@/components/LegalPublicPage";
-import { PUBLIC_PRIVACY_DOC, PUBLIC_PRIVACY_UPDATED_AT } from "@/lib/privacy-public";
+import { PRIVACY_DOC, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 const TITLE = "Política de Privacidade | Futquick";
 const DESCRIPTION = "Como o Futquick coleta, usa, compartilha e guarda dados pessoais, e como pedir a exclusão da sua conta.";
@@ -20,8 +20,8 @@ export const Route = createFileRoute("/privacy-policy")({
 function PrivacyPolicyPage() {
   return (
     <LegalPublicPage
-      doc={PUBLIC_PRIVACY_DOC}
-      updatedAt={PUBLIC_PRIVACY_UPDATED_AT}
+      doc={PRIVACY_DOC}
+      updatedAt={LEGAL_UPDATED_AT}
       note="Esta página descreve o que o aplicativo Futquick faz hoje com dados pessoais. Os pontos que ainda dependem de definição dos responsáveis estão indicados no texto."
       footer={<>
         <Link to="/terms-of-use">Termos de Uso</Link>

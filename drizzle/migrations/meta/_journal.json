@@ -176,6 +176,13 @@
       "when": 1796201805822,
       "tag": "0024_open_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797551484225,
+      "tag": "0025_legal_acceptance_versions_1_1",
+      "breakpoints": true
     }
   ]
 }
