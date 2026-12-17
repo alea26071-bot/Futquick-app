@@ -22,3 +22,8 @@ Registro: tabela `legal_acceptances` (versões + `accepted_at` do servidor, úni
 ## Atualização (nov/2026)
 - Preenchidos: responsável principal Eugenio Gomes Teixeira Filho; coadministrador Pedro Augusto de Souza Duarte; e-mail futquick.oficial@gmail.com; operação por pessoas físicas, sem CNPJ.
 - Continuam pendentes (bloqueiam conclusão no app publicado/APK): política para menores de 18 anos (`minorsPolicyConfirmed`) e revisão final dos textos (`legalTextsReviewed`): papéis LGPD/bases legais, retenção, fornecedores, prazo de exclusão, analytics, anúncios.
+
+## Página pública (dez/2026)
+- `/privacy-policy` (texto em `src/lib/privacy-public.ts`) e `/terms-of-use` são públicas, sem login. A página pública detalha o que foi comprovado no código; o texto aceito no cadastro (`PRIVACY_DOC` 1.0) não foi alterado. Unificar os dois textos exige nova versão + migration do trigger de aceite.
+- Seguem sem definição dos responsáveis: papéis/bases legais LGPD, países e subcontratados dos fornecedores, prazos de retenção (inclusive pós-exclusão), prazo de resposta, participação do responsável legal para 13–17 anos, exclusão de conta dentro do app.
+- `/terms-of-use` exibe `TERMS_DOC` como está, ainda com dois trechos "A CONFIRMAR" (menores e prazo de exclusão).
