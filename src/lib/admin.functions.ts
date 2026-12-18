@@ -99,8 +99,7 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdminRole(context.supabase, context.userId);
     if (data.userId === context.userId) throw new Error("Você não pode excluir sua própria conta");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
-    if (error) throw new Error("Não foi possível excluir o usuário");
+    const { deleteAccountCompletely } = await import("./account-deletion.server");
+    await deleteAccountCompletely(data.userId);
     return { ok: true };
   });

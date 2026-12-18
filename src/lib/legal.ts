@@ -23,6 +23,7 @@ export const LEGAL_PENDING = {
 export const RESPONSIBLE_1 = "Eugenio Gomes Teixeira Filho"; // responsável principal / representante administrativo
 export const RESPONSIBLE_2 = "Pedro Augusto de Souza Duarte"; // coadministrador
 export const PRIVACY_EMAIL = "futquick.oficial@gmail.com";
+export const ACCOUNT_DELETION_URL = "https://futquick-app.lovable.app/delete-account";
 
 /** Itens ainda pendentes, exibidos na etapa de aceite. */
 export function legalPendingItems(p: { [K in keyof typeof LEGAL_PENDING]: boolean } = LEGAL_PENDING): string[] {
@@ -84,7 +85,7 @@ export const TERMS_DOC: LegalDoc = {
       "Você pode denunciar jogos, perfis e mensagens e bloquear outros usuários. Denúncias são analisadas pela administração.",
       "Em caso de violação, podemos remover conteúdo, suspender ou encerrar contas, de forma proporcional e, quando possível, informando o motivo." ] },
     { title: "9. Encerramento da conta", body: [
-      `Você pode pedir a exclusão da sua conta a qualquer momento pelo contato ${PRIVACY_EMAIL}. Hoje a exclusão é feita pela administração a partir desse pedido; ainda não há um botão de exclusão dentro do app nem um prazo fixo de atendimento definido.` ] },
+      `Você pode excluir sua conta a qualquer momento no próprio app, em Perfil, no menu, opção "Excluir minha conta". A exclusão é permanente e apaga também os jogos que você organiza. Se não conseguir entrar no app, peça a exclusão pelo contato ${PRIVACY_EMAIL} (instruções em ${ACCOUNT_DELETION_URL}); para pedidos por e-mail ainda não há um prazo fixo de atendimento definido.` ] },
     { title: "10. Disponibilidade e responsabilidades", body: [
       "Trabalhamos para manter o app funcionando, mas ele pode passar por falhas, manutenções e mudanças. Notificações podem atrasar ou não chegar, dependendo do aparelho.",
       "O Futquick não se responsabiliza por condutas de usuários nem pelo que ocorre nos jogos, sem prejuízo dos direitos garantidos pelo Código de Defesa do Consumidor e demais leis. Nada nestes Termos afasta direitos que a lei garante a você." ] },
@@ -145,7 +146,8 @@ export const PRIVACY_DOC: LegalDoc = {
       "O app guarda no seu aparelho a sessão de login, a preferência de tema (claro ou escuro) e, no aplicativo, o identificador de notificações." ] },
     { title: "11. Por quanto tempo guardamos", body: [
       "Conversas ligadas a jogos ficam disponíveis de 24 horas antes do início até 24 horas depois do término do jogo. Depois disso, mensagens e mídias dessas conversas são apagadas automaticamente.",
-      "Os demais dados (perfil, fotos, histórico de jogos, avaliações, seguidores, denúncias e registro de aceite) são mantidos enquanto a conta existir. Os prazos específicos de guarda de cada tipo de dado, inclusive após a exclusão da conta, ainda não foram definidos pelos responsáveis e serão informados nesta política." ] },
+      "Os demais dados (perfil, fotos, histórico de jogos, avaliações, seguidores, denúncias e registro de aceite) são mantidos enquanto a conta existir e apagados quando você exclui a conta (ver seção 14). Denúncias feitas por outras pessoas sobre você permanecem para moderação, sem vínculo com a sua conta.",
+      "Prazos específicos de guarda para contas ativas e os prazos de registros técnicos e cópias de segurança dos provedores de infraestrutura ainda não foram definidos ou levantados pelos responsáveis." ] },
     { title: "12. Segurança", body: [
       "O acesso aos dados é restrito por conta: telefone, idade e localização ficam disponíveis apenas para o titular e para a administração, as fotos ficam em armazenamento privado e as conversas só podem ser lidas pelos participantes.",
       "Nenhum sistema é totalmente imune a incidentes. Se ocorrer um incidente relevante com seus dados, comunicaremos conforme a LGPD." ] },
@@ -156,7 +158,8 @@ export const PRIVACY_DOC: LegalDoc = {
       `Se você é responsável por uma pessoa menor de idade e quer acessar, corrigir ou excluir os dados dela, escreva para ${PRIVACY_EMAIL}.` ] },
     { title: "14. Seus direitos e exclusão da conta", body: [
       "Você pode pedir confirmação e acesso aos seus dados, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre compartilhamentos, revogação de consentimento e revisão de decisões automatizadas. Também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).",
-      `Para exercer seus direitos ou pedir a exclusão da sua conta e dos seus dados, escreva para ${PRIVACY_EMAIL} informando o telefone ou o e-mail da conta. Hoje a exclusão é feita pela administração a partir desse pedido; ainda não há um botão de exclusão dentro do app. O prazo de resposta ainda não foi definido pelos responsáveis.`,
+      `Você pode excluir sua conta e os dados associados diretamente no app, em Perfil, no menu, opção "Excluir minha conta". A exclusão é imediata e permanente: apaga perfil, fotos, mensagens, avaliações, presenças, seguidores, notificações e o login, e exclui os jogos que você organiza.`,
+      `Se não conseguir entrar no app, ou para exercer os demais direitos, escreva para ${PRIVACY_EMAIL} informando o telefone ou o e-mail da conta (instruções em ${ACCOUNT_DELETION_URL}). O prazo de resposta a pedidos por e-mail ainda não foi definido pelos responsáveis.`,
       "Você pode editar nome, foto, capas, biografia, região e raio a qualquer momento no seu perfil." ] },
     { title: "15. Atualizações", body: [
       "Esta política pode ser atualizada. A versão vigente aparece no topo; mudanças relevantes serão avisadas no app e poderá ser pedido novo aceite." ] },

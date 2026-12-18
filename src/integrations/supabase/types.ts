@@ -1143,6 +1143,7 @@ export type Database = {
         Args: { _pelada_id: string; _user_id: string }
         Returns: undefined
       }
+      delete_account: { Args: { _user_id: string }; Returns: undefined }
       discover_peladas: {
         Args: {
           _before?: string

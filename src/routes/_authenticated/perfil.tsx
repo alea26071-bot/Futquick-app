@@ -27,11 +27,13 @@ import {
   UsersRound,
   ChevronRight,
   MoreVertical,
+  Trash2,
 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { uploadUserPhoto } from "@/lib/storage-helpers";
@@ -44,6 +46,7 @@ import { ProfileCover } from "@/components/ProfileCover";
 import { ProfileCoverEditor } from "@/components/ProfileCoverEditor";
 import { useGameTerm } from "@/components/GameTermProvider";
 import { ProfileSocial } from "@/components/ProfileSocial";
+import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   ssr: false,
@@ -209,6 +212,20 @@ function PerfilPage() {
     navigate({ to: "/auth", replace: true });
   };
 
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  // A conta já não existe no servidor: limpa só a sessão deste aparelho.
+  const afterAccountDeleted = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    if (isNativeApp()) {
+      const { disableNativePush } = await import("@/lib/native/push");
+      await disableNativePush().catch(() => undefined);
+    }
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    toast.success("Sua conta e seus dados foram excluídos.");
+    navigate({ to: "/auth", replace: true });
+  };
+
   if (isLoading) return <div className="min-h-screen bg-background" />;
 
   const handle =
@@ -236,11 +253,17 @@ function PerfilPage() {
                 <LogOut className="size-4" />
                 Sair da conta
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setDeleteOpen(true)} className="gap-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive">
+                <Trash2 className="size-4" />
+                Excluir minha conta
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
         <Button variant="ghost" size="icon" className="profile-cover-action absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))]" aria-label="Editar fotos de capa" title="Editar fotos de capa" onClick={() => setCoverEditorOpen(true)}><ImagePlus /></Button>
       </ProfileCover>
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} onDeleted={afterAccountDeleted} />
       <ProfileCoverEditor userId={user.id} avatarUrl={profile?.avatar_url} paths={(profile?.cover_photo_paths ?? []).slice(0, 2)} open={coverEditorOpen} onOpenChange={setCoverEditorOpen} />
 
       <section className="profile-identity relative z-10 mx-auto -mt-20 max-w-lg px-5 text-center">

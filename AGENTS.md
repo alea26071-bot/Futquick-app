@@ -27,3 +27,4 @@
 - Native push tokens live in `push_devices` and are sent through the Firebase Cloud Messaging connector from the same notification helpers as Web Push, so each device receives one channel.
 - AdMob stays disabled unless the public enable flag is set and uses only Google test units until real IDs are configured.
 - Scope registration document presentation under `.legal-documents` with semantic theme tokens and Radix dialog focus management so legal copy and unrelated screens remain unchanged.
+- Delete accounts only through the shared server helper (user folders in Storage first, then the service-only `delete_account` RPC); self-service takes the user from the session, never from input, so deletion stays complete and unspoofable.

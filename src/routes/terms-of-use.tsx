@@ -24,6 +24,7 @@ function TermsOfUsePage() {
       updatedAt={LEGAL_UPDATED_AT}
       footer={<>
         <Link to="/privacy-policy">Política de Privacidade</Link>
+        <Link to="/delete-account">Exclusão de conta</Link>
         <Link to="/">Abrir o Futquick</Link>
       </>}
     />

@@ -19,7 +19,7 @@ export function LegalPublicPage({ doc, updatedAt, note, footer }: { doc: LegalDo
           <p className="text-sm font-semibold text-primary">Futquick</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold text-foreground">{doc.title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Versão {doc.version}{updatedAt ? ` · Última atualização: ${updatedAt}` : ""}
+            {[doc.version && `Versão ${doc.version}`, updatedAt && `Última atualização: ${updatedAt}`].filter(Boolean).join(" · ")}
           </p>
           {note && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{note}</p>}
         </header>

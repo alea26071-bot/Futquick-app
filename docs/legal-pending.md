@@ -28,3 +28,9 @@ Registro: tabela `legal_acceptances` (versões + `accepted_at` do servidor, úni
 - Não existe tela de novo aceite para contas já concluídas: quem aceitou a 1.0 não é consultado de novo.
 - Decisões que só os responsáveis podem tomar: papéis e bases legais LGPD; países e subcontratados dos fornecedores; prazos de retenção (inclusive pós-exclusão); prazo de resposta a pedidos; participação do responsável legal para 13–17 anos; exclusão de conta dentro do app; pedir ou não novo aceite às contas existentes.
 - Capas de jogos: leitura por qualquer usuário autenticado é intencional (jogadores precisam ver as partidas).
+
+## Exclusão de conta (dez/2026)
+- No app: Perfil › menu › "Excluir minha conta" (duas etapas, digitar EXCLUIR). Servidor: `deleteMyAccount` usa só a sessão; `delete_account` (somente serviço) apaga dados e login numa transação; arquivos das pastas do usuário são removidos antes. A administração usa o mesmo caminho.
+- Página pública para o Play Console: `/delete-account` (pedido por e-mail para quem não consegue entrar; sem prazo definido).
+- Efeito sobre terceiros: jogos organizados pela conta são apagados com presenças e avaliações de quem participou. Fotos de chat enviadas por outras pessoas nesses jogos ficam sem referência no armazenamento privado.
+- Textos 1.1 foram ajustados sem nova versão (nenhum aceite 1.1 existia). Decisão pendente: manter 1.1 ou publicar 1.2.

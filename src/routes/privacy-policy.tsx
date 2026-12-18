@@ -25,6 +25,7 @@ function PrivacyPolicyPage() {
       note="Esta página descreve o que o aplicativo Futquick faz hoje com dados pessoais. Os pontos que ainda dependem de definição dos responsáveis estão indicados no texto."
       footer={<>
         <Link to="/terms-of-use">Termos de Uso</Link>
+        <Link to="/delete-account">Exclusão de conta</Link>
         <Link to="/">Abrir o Futquick</Link>
       </>}
     />
