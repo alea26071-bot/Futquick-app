@@ -7,6 +7,7 @@ import { ArrowLeft, Bell, BellOff, BellRing, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { enablePush, disablePush, pushPermission, type PushState } from "@/lib/push-client";
 import { FollowActivityPreference } from "@/components/FollowActivityPreference";
+import { SwipeToDismiss } from "@/components/SwipeToDismiss";
 
 export const Route = createFileRoute("/_authenticated/notificacoes")({
   ssr: false,
@@ -29,6 +30,7 @@ function NotificationsPage() {
   const qc = useQueryClient();
   const [permission, setPermission] = useState<PushState>("default");
   const [busy, setBusy] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => setPermission(pushPermission()), []);
 
@@ -93,8 +95,20 @@ function NotificationsPage() {
   };
 
   const remove = async (id: string) => {
-    await supabase.from("notifications").delete().eq("id", id);
-    qc.invalidateQueries({ queryKey: ["notifications", user.id] });
+    qc.setQueryData(["notifications", user.id], (prev: typeof items = []) => prev.filter((n) => n.id !== id));
+    const { error } = await supabase.from("notifications").delete().eq("id", id);
+    if (error) toast.error("Não foi possível remover a notificação.");
+    void qc.invalidateQueries({ queryKey: ["notifications", user.id] });
+    void qc.invalidateQueries({ queryKey: ["notifications-unread", user.id] });
+  };
+
+  const clearAll = async () => {
+    setConfirmClear(false);
+    const { error } = await supabase.from("notifications").delete().eq("user_id", user.id);
+    if (error) toast.error("Não foi possível limpar as notificações.");
+    else toast.success("Histórico de notificações limpo.");
+    void qc.invalidateQueries({ queryKey: ["notifications", user.id] });
+    void qc.invalidateQueries({ queryKey: ["notifications-unread", user.id] });
   };
 
   return (
@@ -153,9 +167,20 @@ function NotificationsPage() {
           </div>
         ) : (
           <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3 px-1">
+              <p className="text-xs text-white/50">Deslize uma notificação para o lado para remover.</p>
+              <button
+                type="button"
+                onClick={() => (confirmClear ? void clearAll() : setConfirmClear(true))}
+                onBlur={() => setConfirmClear(false)}
+                className="text-xs font-bold text-cyan flex-none"
+              >
+                {confirmClear ? "Confirmar limpeza" : "Limpar tudo"}
+              </button>
+            </div>
             {items.map((n) => (
+              <SwipeToDismiss key={n.id} onDismiss={() => void remove(n.id)}>
               <div
-                key={n.id}
                 className={`p-4 rounded-2xl border flex gap-3 items-start ${
                   n.read_at ? "bg-navy-soft/50 border-white/5" : "bg-navy-soft border-cyan/30"
                 }`}
@@ -179,6 +204,7 @@ function NotificationsPage() {
                   <Trash2 className="size-4 text-white/30" />
                 </button>
               </div>
+              </SwipeToDismiss>
             ))}
           </div>
         )}

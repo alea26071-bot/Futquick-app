@@ -1,13 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Send, MapPin } from "lucide-react";
+import { ArrowLeft, Send, MapPin, Pencil, Reply, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyChatMessage } from "@/lib/notifications.functions";
 import { conversationWindow } from "@/lib/conversation-window";
 import { Button } from "@/components/ui/button";
+import { ChatMessageActions, ChatMessageBubble, type ChatMessage } from "@/components/ChatMessageParts";
+import { messagePreview, summarizeReactions, type ReactionRow } from "@/lib/chat-messages";
 import {
   LiveLocationBanner,
   LocationMessageCard,
@@ -41,6 +43,9 @@ function ChatThreadPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const notify = useServerFn(notifyChatMessage);
   const live = useLiveLocationShare(threadId, user.id);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const [actionFor, setActionFor] = useState<ChatMessage | null>(null);
 
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
@@ -114,9 +119,62 @@ function ChatThreadPage() {
           });
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "chat_messages", filter: `thread_id=eq.${threadId}` },
+        (payload) => {
+          qc.setQueryData(["chat-messages", threadId], (prev: any[] = []) =>
+            prev.map((m) => (m.id === (payload.new as any).id ? payload.new : m)),
+          );
+        },
+      )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [threadId, qc]);
+
+  // Reactions (a removed reaction keeps its row with no emoji)
+  const { data: reactionRows = [] } = useQuery({
+    queryKey: ["chat-reactions", threadId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("chat_message_reactions")
+        .select("message_id, user_id, emoji")
+        .eq("thread_id", threadId)
+        .not("emoji", "is", null);
+      if (error) throw error;
+      return (data ?? []) as ReactionRow[];
+    },
+  });
+  const reactions = useMemo(() => summarizeReactions(reactionRows, user.id), [reactionRows, user.id]);
+  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
+
+  useEffect(() => {
+    const refresh = () => { void qc.invalidateQueries({ queryKey: ["chat-reactions", threadId] }); };
+    const channel = supabase
+      .channel(`chat-reactions-${threadId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_message_reactions", filter: `thread_id=eq.${threadId}` }, refresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_message_reactions", filter: `thread_id=eq.${threadId}` }, refresh)
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [threadId, qc]);
+
+  // Mark received messages as seen while the conversation is on screen
+  useEffect(() => {
+    const mark = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!messages.some((m) => m.sender_id !== user.id && !m.read_at)) return;
+      void supabase
+        .from("chat_messages")
+        .update({ read_at: new Date().toISOString() })
+        .eq("thread_id", threadId)
+        .neq("sender_id", user.id)
+        .is("read_at", null)
+        .then(() => {});
+    };
+    mark();
+    document.addEventListener("visibilitychange", mark);
+    return () => document.removeEventListener("visibilitychange", mark);
+  }, [messages, threadId, user.id]);
 
   // Realtime: live locations
   useEffect(() => {
@@ -142,13 +200,36 @@ function ChatThreadPage() {
     void notify({ data: { messageId } }).catch(() => {});
   };
 
+  const patchMessage = (row: ChatMessage) => {
+    qc.setQueryData(["chat-messages", threadId], (prev: ChatMessage[] = []) =>
+      prev.map((m) => (m.id === row.id ? row : m)),
+    );
+  };
+
   const send = async () => {
     const body = text.trim();
     if (!body || sending) return;
     setSending(true);
+    if (editing) {
+      const { data, error } = await supabase
+        .from("chat_messages")
+        .update({ body })
+        .eq("id", editing.id)
+        .select("*")
+        .maybeSingle();
+      setSending(false);
+      if (error || !data) {
+        toast.error(error?.message ?? "Não foi possível editar a mensagem.");
+        return;
+      }
+      patchMessage(data);
+      setEditing(null);
+      setText("");
+      return;
+    }
     const { data, error } = await supabase
       .from("chat_messages")
-      .insert({ thread_id: threadId, sender_id: user.id, body })
+      .insert({ thread_id: threadId, sender_id: user.id, body, ...(replyTo ? { reply_to_id: replyTo.id } : {}) })
       .select("id")
       .maybeSingle();
     setSending(false);
@@ -157,8 +238,75 @@ function ChatThreadPage() {
       return;
     }
     if (data?.id) notifySafe(data.id);
+    setReplyTo(null);
     setText("");
     inputRef.current?.focus();
+  };
+
+  const startReply = (m: ChatMessage) => {
+    setEditing(null);
+    setReplyTo(m);
+    inputRef.current?.focus();
+  };
+
+  const startEdit = (m: ChatMessage) => {
+    setReplyTo(null);
+    setEditing(m);
+    setText(m.body);
+    inputRef.current?.focus();
+  };
+
+  const cancelCompose = () => {
+    if (editing) setText("");
+    setEditing(null);
+    setReplyTo(null);
+  };
+
+  const deleteMessage = async (m: ChatMessage) => {
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", m.id)
+      .select("*")
+      .maybeSingle();
+    if (error || !data) {
+      toast.error(error?.message ?? "Não foi possível apagar a mensagem.");
+      return;
+    }
+    patchMessage(data);
+    if (editing?.id === m.id || replyTo?.id === m.id) cancelCompose();
+    void qc.invalidateQueries({ queryKey: ["chat-reactions", threadId] });
+  };
+
+  const myReactionFor = (id: string) =>
+    reactionRows.find((r) => r.message_id === id && r.user_id === user.id)?.emoji ?? null;
+
+  const react = async (m: ChatMessage, emoji: string) => {
+    const next = myReactionFor(m.id) === emoji ? null : emoji;
+    qc.setQueryData(["chat-reactions", threadId], (prev: ReactionRow[] = []) => [
+      ...prev.filter((r) => !(r.message_id === m.id && r.user_id === user.id)),
+      ...(next ? [{ message_id: m.id, user_id: user.id, emoji: next }] : []),
+    ]);
+    const { error } = await supabase
+      .from("chat_message_reactions")
+      .upsert({ message_id: m.id, thread_id: threadId, user_id: user.id, emoji: next }, { onConflict: "message_id,user_id" });
+    if (error) {
+      toast.error("Não foi possível reagir agora.");
+      void qc.invalidateQueries({ queryKey: ["chat-reactions", threadId] });
+    }
+  };
+
+  const copyMessage = async (m: ChatMessage) => {
+    try {
+      await navigator.clipboard.writeText(m.body);
+      toast.success("Mensagem copiada");
+    } catch {
+      toast.error("Não foi possível copiar.");
+    }
+  };
+
+  const jumpTo = (id: string) => {
+    document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const sendCurrentLocation = async () => {
@@ -243,34 +391,56 @@ function ChatThreadPage() {
         {messages.map((m) => {
           const mine = m.sender_id === user.id;
           const isLocation = m.kind === "location" || m.kind === "live_location";
+          const replied = m.reply_to_id ? (byId.get(m.reply_to_id) ?? null) : null;
           return (
-            <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm ${
-                mine ? "bg-cyan text-navy rounded-br-sm" : "bg-navy-soft text-white rounded-bl-sm border border-white/5"
-              }`}>
-                {isLocation && m.latitude != null && m.longitude != null ? (
-                  <div className="py-1">
-                    <LocationMessageCard
-                      lat={m.latitude}
-                      lng={m.longitude}
-                      live={m.kind === "live_location"}
-                      mine={mine}
-                    />
-                    {m.body && (
-                      <p className={`text-[11px] mt-1.5 ${mine ? "text-navy/70" : "text-white/60"}`}>{m.body}</p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                )}
-                <p className={`text-[10px] mt-1 ${mine ? "text-navy/60" : "text-white/40"}`}>
-                  {new Date(m.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
-                </p>
-              </div>
-            </div>
+            <ChatMessageBubble
+              key={m.id}
+              m={m}
+              mine={mine}
+              replied={replied}
+              repliedAuthor={replied?.sender_id === user.id ? "Você" : (other?.name ?? "Participante")}
+              reactions={reactions.get(m.id) ?? []}
+              onReply={startReply}
+              onActions={setActionFor}
+              onReact={(msg, emoji) => void react(msg, emoji)}
+              onJump={jumpTo}
+            >
+              {isLocation && m.latitude != null && m.longitude != null ? (
+                <div className="py-1">
+                  <LocationMessageCard
+                    lat={m.latitude}
+                    lng={m.longitude}
+                    live={m.kind === "live_location"}
+                    mine={mine}
+                  />
+                  {m.body && (
+                    <p className={`text-[11px] mt-1.5 ${mine ? "text-navy/70" : "text-white/60"}`}>{m.body}</p>
+                  )}
+                </div>
+              ) : (
+                <p className="whitespace-pre-wrap break-words">{m.body}</p>
+              )}
+            </ChatMessageBubble>
           );
         })}
       </div>
+
+      {(replyTo || editing) && (
+        <div className="px-4 py-2 border-t border-white/10 bg-navy-soft flex items-center gap-3">
+          {editing ? <Pencil className="size-4 text-cyan flex-none" /> : <Reply className="size-4 text-cyan flex-none" />}
+          <div className="flex-1 min-w-0 border-l-2 border-cyan pl-2">
+            <p className="text-[11px] font-bold text-cyan">
+              {editing
+                ? "Editando mensagem"
+                : `Respondendo a ${replyTo?.sender_id === user.id ? "você" : (other?.name ?? "participante")}`}
+            </p>
+            <p className="text-xs text-white/60 truncate">{messagePreview((editing ?? replyTo)!)}</p>
+          </div>
+          <button type="button" onClick={cancelCompose} className="size-8 rounded-full bg-navy grid place-items-center flex-none" aria-label="Cancelar">
+            <X className="size-4 text-white" />
+          </button>
+        </div>
+      )}
 
       <form
         onSubmit={(e) => { e.preventDefault(); send(); }}
@@ -296,11 +466,25 @@ function ChatThreadPage() {
           type="submit"
           disabled={!text.trim() || sending}
           className="size-11 rounded-full bg-cyan text-navy grid place-items-center disabled:opacity-30 active:scale-95 transition-transform"
-          aria-label="Enviar"
+          aria-label={editing ? "Salvar edição" : "Enviar"}
         >
-          <Send className="size-5" strokeWidth={2.5} />
+          {editing ? <Check className="size-5" strokeWidth={2.5} /> : <Send className="size-5" strokeWidth={2.5} />}
         </button>
       </form>
+
+      {actionFor && (
+        <ChatMessageActions
+          m={actionFor}
+          me={user.id}
+          myReaction={myReactionFor(actionFor.id)}
+          onClose={() => setActionFor(null)}
+          onReact={(emoji) => { void react(actionFor, emoji); setActionFor(null); }}
+          onReply={() => { startReply(actionFor); setActionFor(null); }}
+          onEdit={() => { startEdit(actionFor); setActionFor(null); }}
+          onDelete={() => { void deleteMessage(actionFor); setActionFor(null); }}
+          onCopy={() => { void copyMessage(actionFor); setActionFor(null); }}
+        />
+      )}
 
       {sheetOpen && (
         <LocationShareSheet

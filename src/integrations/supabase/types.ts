@@ -14,16 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_message_reactions: {
+        Row: {
+          created_at: string
+          emoji: string | null
+          message_id: string
+          thread_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          emoji?: string | null
+          message_id: string
+          thread_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string | null
+          message_id?: string
+          thread_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_message_reactions_message_id_thread_id_fkey"
+            columns: ["message_id", "thread_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id", "thread_id"]
+          },
+          {
+            foreignKeyName: "chat_message_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_message_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           attachment_url: string | null
           body: string
           created_at: string
+          deleted_at: string | null
+          edited_at: string | null
           id: string
           kind: string
           latitude: number | null
           longitude: number | null
           read_at: string | null
+          reply_to_id: string | null
           sender_id: string
           thread_id: string
         }
@@ -32,11 +85,14 @@ export type Database = {
           attachment_url?: string | null
           body: string
           created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
           id?: string
           kind?: string
           latitude?: number | null
           longitude?: number | null
           read_at?: string | null
+          reply_to_id?: string | null
           sender_id: string
           thread_id: string
         }
@@ -44,15 +100,25 @@ export type Database = {
           attachment_url?: string | null
           body?: string
           created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
           id?: string
           kind?: string
           latitude?: number | null
           longitude?: number | null
           read_at?: string | null
+          reply_to_id?: string | null
           sender_id?: string
           thread_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "chat_messages_reply_same_thread"
+            columns: ["reply_to_id", "thread_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id", "thread_id"]
+          },
           {
             foreignKeyName: "chat_messages_thread_id_fkey"
             columns: ["thread_id"]
