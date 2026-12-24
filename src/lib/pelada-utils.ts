@@ -98,3 +98,15 @@ export function nextOccurrenceISO(weekday: number, timeOfDay: string, from: Date
 
 export const MAX_SLOTS: Record<string, number> = { campo: 30, society: 21, futsal: 16 };
 export const maxSlotsFor = (field: string) => MAX_SLOTS[field] ?? 30;
+
+/**
+ * Slot rule: total_slots is the whole capacity (organizer + extra players) and
+ * filled_slots counts only confirmed people, starting at 1 for the organizer.
+ */
+export const ORGANIZER_SLOTS = 1;
+/** Extra players asked for at creation -> stored capacity. */
+export const capacityForExtraPlayers = (extra: number) => Math.max(1, Math.trunc(extra)) + ORGANIZER_SLOTS;
+/** Stored capacity -> extra players besides the organizer. */
+export const extraPlayersFor = (totalSlots: number) => Math.max(0, totalSlots - ORGANIZER_SLOTS);
+/** Open places left; never negative. Pending requests are not in filled_slots. */
+export const remainingSlots = (totalSlots: number, filledSlots: number) => Math.max(0, totalSlots - filledSlots);

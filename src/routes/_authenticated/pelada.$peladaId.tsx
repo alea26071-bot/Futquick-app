@@ -3,12 +3,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { GoogleMap } from "@/components/GoogleMap";
-import { FIELD_TYPE_LABEL, LEVEL_LABEL, WEEKDAY_LABEL, brTimeString, brWeekday, formatMatchDate, formatPrice } from "@/lib/pelada-utils";
+import { FIELD_TYPE_LABEL, LEVEL_LABEL, WEEKDAY_LABEL, brTimeString, brWeekday, formatMatchDate, formatPrice, remainingSlots } from "@/lib/pelada-utils";
 import { sportLabelFor } from "@/lib/game-modalities";
 import { ArrowLeft, MapPin, Heart, Share2, Navigation, Check, X, MessageCircle, Trash2, Repeat, Pin, Flag, Users, Lock, Settings2, Tag, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PostMatchRating } from "@/components/PostMatchRating";
 import { pinPelada, setTemplateActive, createNextFromTemplate } from "@/lib/pelada-templates.functions";
@@ -48,6 +48,24 @@ function PeladaDetailPage() {
       return data;
     },
   });
+
+  // Live slot count: the game row changes whenever someone is confirmed or leaves.
+  useEffect(() => {
+    const channel = supabase
+      .channel(`pelada-slots-${peladaId}-${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "peladas", filter: `id=eq.${peladaId}` },
+        () => {
+          qc.invalidateQueries({ queryKey: ["pelada", peladaId] });
+          qc.invalidateQueries({ queryKey: ["pelada-players", peladaId] });
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [qc, peladaId]);
 
   const { data: organizer } = useQuery({
     queryKey: ["profile", pelada?.organizer_id],
@@ -112,7 +130,7 @@ function PeladaDetailPage() {
   }
 
   const isOrganizer = pelada.organizer_id === user.id;
-  const remaining = pelada.total_slots - pelada.filled_slots;
+  const remaining = remainingSlots(pelada.total_slots, pelada.filled_slots);
   const isFull = remaining <= 0;
   const isClosed = pelada.status !== "open" || new Date(pelada.starts_at).getTime() < Date.now();
   const peladaWeekday = brWeekday(new Date(pelada.starts_at));
@@ -342,7 +360,7 @@ function PeladaDetailPage() {
           <div className="pelada-stat">
             <p className="pelada-info-label flex items-center gap-2"><span className="pelada-stat-icon"><Users /></span>Vagas restantes</p>
             <p className="pelada-stat-value pelada-slots">
-              {isFull ? "LOTADA" : `${remaining} / ${pelada.total_slots}`}
+              {isFull ? <span className="pelada-full-badge">Pelada completa</span> : remaining}
             </p>
           </div>
           <div className="pelada-stat">

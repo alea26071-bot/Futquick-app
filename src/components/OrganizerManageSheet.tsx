@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { LocationPicker, type LocationResult } from "@/components/LocationPicker";
 import { updatePeladaDetails, removeParticipant, transferPelada, addParticipant } from "@/lib/pelada-group.functions";
-import { maxSlotsFor } from "@/lib/pelada-utils";
+import { capacityForExtraPlayers, extraPlayersFor, maxSlotsFor } from "@/lib/pelada-utils";
 import type { Database } from "@/integrations/supabase/types";
 
 type Pelada = Database["public"]["Tables"]["peladas"]["Row"];
@@ -170,8 +170,8 @@ export function OrganizerManageSheet({ pelada, open, onOpenChange }: { pelada: P
                 <input type="datetime-local" className={input} value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
               </div>
               <div>
-                <span className={label}>Total de vagas</span>
-                <input type="number" min={2} max={maxSlotsFor(pelada.field_type)} className={input} value={form.totalSlots} onChange={(e) => setForm({ ...form, totalSlots: Number(e.target.value) })} />
+                <span className={label}>Vagas além de você</span>
+                <input type="number" min={1} max={extraPlayersFor(maxSlotsFor(pelada.field_type))} className={input} value={extraPlayersFor(form.totalSlots)} onChange={(e) => setForm({ ...form, totalSlots: capacityForExtraPlayers(Number(e.target.value) || 1) })} />
               </div>
             </div>
             <div>

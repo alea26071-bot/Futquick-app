@@ -315,6 +315,7 @@ html.light .from-navy-soft { --tw-gradient-from: rgb(var(--paint-surface)) var(-
 .pelada-stat-icon svg { width: 15px; height: 15px; }
 .pelada-stat-value { font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.2; letter-spacing: 0; color: var(--foreground); margin-top: 6px; overflow-wrap: anywhere; }
 .pelada-slots { font-size: 31px; }
+.pelada-detail .pelada-full-badge { display: inline-flex; align-items: center; min-height: 37px; padding: 0 12px; border-radius: 999px; background: color-mix(in oklab, var(--destructive) 12%, transparent); color: var(--destructive); font-size: 12px; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .pelada-detail .pelada-players-summary { min-height: 76px; }
 .pelada-detail .pelada-players-icon { width: 46px; height: 46px; }
 .pelada-detail .pelada-players-icon svg { width: 25px; height: 25px; }

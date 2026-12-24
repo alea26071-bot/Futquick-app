@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Calendar, Clock, Users, Heart, Share2 } from "lucide-react";
-import { FIELD_TYPE_LABEL, LEVEL_LABEL, formatPrice } from "@/lib/pelada-utils";
+import { FIELD_TYPE_LABEL, LEVEL_LABEL, formatPrice, remainingSlots } from "@/lib/pelada-utils";
 import { useState, type MouseEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -30,7 +30,7 @@ function formatHM(iso: string) {
 }
 
 export function PeladaCard({ pelada, featured: _featured }: { pelada: PeladaCardData; featured?: boolean }) {
-  const remaining = Math.max(0, pelada.total_slots - pelada.filled_slots);
+  const remaining = remainingSlots(pelada.total_slots, pelada.filled_slots);
   const isFull = remaining <= 0;
   const [liked, setLiked] = useState(false);
 
